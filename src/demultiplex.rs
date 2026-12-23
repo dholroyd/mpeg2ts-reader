@@ -995,43 +995,43 @@ pub(crate) mod test {
         let mut processor = demultiplex::PmtProcessor::new(pid, program_number);
         let section = make_test_data(|w| {
             // common section header,
-            w.write(8, 0x02)?; // table_id
+            w.write::<8, u32>(0x02)?; // table_id
             w.write_bit(true)?; // section_syntax_indicator
             w.write_bit(false)?; // private_indicator
-            w.write(2, 3)?; // reserved
-            w.write(12, 20)?; // section_length
+            w.write::<2, u32>(3)?; // reserved
+            w.write::<12, u32>(20)?; // section_length
 
             // section syntax header,
-            w.write(16, 0)?; // id
-            w.write(2, 3)?; // reserved
-            w.write(5, 0)?; // version
-            w.write(1, 1)?; // current_next_indicator
-            w.write(8, 0)?; // section_number
-            w.write(8, 0)?; // last_section_number
+            w.write::<16, u32>(0)?; // id
+            w.write::<2, u32>(3)?; // reserved
+            w.write::<5, u32>(0)?; // version
+            w.write::<1, u32>(1)?; // current_next_indicator
+            w.write::<8, u32>(0)?; // section_number
+            w.write::<8, u32>(0)?; // last_section_number
 
             // PMT section payload
-            w.write(3, 7)?; // reserved
-            w.write(13, 123)?; // pcr_pid
-            w.write(4, 15)?; // reserved
-            w.write(12, 0)?; // program_info_length
+            w.write::<3, u32>(7)?; // reserved
+            w.write::<13, u32>(123)?; // pcr_pid
+            w.write::<4, u32>(15)?; // reserved
+            w.write::<12, u32>(0)?; // program_info_length
 
             // program_info_length=0, so no descriptors follow; straight into stream info
-            w.write(8, 0)?; // stream_type
-            w.write(3, 7)?; // reserved
-            w.write(13, 201)?; // elementary_pid
-            w.write(4, 15)?; // reserved
-            w.write(12, 6)?; // es_info_length
+            w.write::<8, u32>(0)?; // stream_type
+            w.write::<3, u32>(7)?; // reserved
+            w.write::<13, u32>(201)?; // elementary_pid
+            w.write::<4, u32>(15)?; // reserved
+            w.write::<12, u32>(6)?; // es_info_length
 
             // and now, two made-up descriptors which need to fill up es_info_length-bytes
-            w.write(8, 0)?; // descriptor_tag
-            w.write(8, 1)?; // descriptor_length
-            w.write(8, 0)?; // made-up descriptor data not following any spec
+            w.write::<8, u32>(0)?; // descriptor_tag
+            w.write::<8, u32>(1)?; // descriptor_length
+            w.write::<8, u32>(0)?; // made-up descriptor data not following any spec
 
             // second descriptor
-            w.write(8, 0)?; // descriptor_tag
-            w.write(8, 1)?; // descriptor_length
-            w.write(8, 0)?; // made-up descriptor data not following any spec
-            w.write(32, 0) // CRC (incorrect)
+            w.write::<8, u32>(0)?; // descriptor_tag
+            w.write::<8, u32>(1)?; // descriptor_length
+            w.write::<8, u32>(0)?; // made-up descriptor data not following any spec
+            w.write::<32, u32>(0) // CRC (incorrect)
         });
         let header = psi::SectionCommonHeader::new(&section[..psi::SectionCommonHeader::SIZE]);
         let table_syntax_header =
@@ -1072,19 +1072,19 @@ pub(crate) mod test {
     fn pat_section_too_large() {
         let mut processor = demultiplex::PatProcessor::default();
         let section = make_test_data(|w| {
-            w.write(8, 0x00)?; // table_id
+            w.write::<8, u32>(0x00)?; // table_id
             w.write_bit(true)?; // section_syntax_indicator
             w.write_bit(false)?; // private_indicator
-            w.write(2, 3)?; // reserved
-            w.write(12, 1022)?; // section_length (> 1021 limit)
-                                // table syntax header
-            w.write(16, 0)?;
-            w.write(2, 3)?;
-            w.write(5, 0)?;
-            w.write(1, 1)?;
-            w.write(8, 0)?;
-            w.write(8, 0)?;
-            w.write(32, 0) // CRC
+            w.write::<2, u32>(3)?; // reserved
+            w.write::<12, u32>(1022)?; // section_length (> 1021 limit)
+                                       // table syntax header
+            w.write::<16, u32>(0)?;
+            w.write::<2, u32>(3)?;
+            w.write::<5, u32>(0)?;
+            w.write::<1, u32>(1)?;
+            w.write::<8, u32>(0)?;
+            w.write::<8, u32>(0)?;
+            w.write::<32, u32>(0) // CRC
         });
         let header = psi::SectionCommonHeader::new(&section[..psi::SectionCommonHeader::SIZE]);
         let table_syntax_header =
@@ -1108,23 +1108,23 @@ pub(crate) mod test {
         // section_length covers the table syntax header (5 bytes) + 3 bytes of
         // truncated PAT entry + 4 bytes CRC = 12
         let section = make_test_data(|w| {
-            w.write(8, 0x00)?; // table_id
+            w.write::<8, u32>(0x00)?; // table_id
             w.write_bit(true)?; // section_syntax_indicator
             w.write_bit(false)?; // private_indicator
-            w.write(2, 3)?; // reserved
-            w.write(12, 12)?; // section_length
-                              // table syntax header
-            w.write(16, 0)?;
-            w.write(2, 3)?;
-            w.write(5, 0)?;
-            w.write(1, 1)?;
-            w.write(8, 0)?;
-            w.write(8, 0)?;
+            w.write::<2, u32>(3)?; // reserved
+            w.write::<12, u32>(12)?; // section_length
+                                     // table syntax header
+            w.write::<16, u32>(0)?;
+            w.write::<2, u32>(3)?;
+            w.write::<5, u32>(0)?;
+            w.write::<1, u32>(1)?;
+            w.write::<8, u32>(0)?;
+            w.write::<8, u32>(0)?;
             // truncated PAT entry: only 3 bytes instead of required 4
-            w.write(8, 0)?;
-            w.write(8, 1)?;
-            w.write(8, 0)?;
-            w.write(32, 0) // CRC
+            w.write::<8, u32>(0)?;
+            w.write::<8, u32>(1)?;
+            w.write::<8, u32>(0)?;
+            w.write::<32, u32>(0) // CRC
         });
         let header = psi::SectionCommonHeader::new(&section[..psi::SectionCommonHeader::SIZE]);
         let table_syntax_header =
@@ -1146,23 +1146,23 @@ pub(crate) mod test {
         let mut processor = demultiplex::PmtProcessor::new(pid, 1001);
         // section_length = 5 (table syntax header) + 4 (PMT HEADER_SIZE) + 4 (CRC) = 13
         let section = make_test_data(|w| {
-            w.write(8, 0xFF)?; // wrong table_id
+            w.write::<8, u32>(0xFF)?; // wrong table_id
             w.write_bit(true)?;
             w.write_bit(false)?;
-            w.write(2, 3)?;
-            w.write(12, 13)?; // section_length
-            w.write(16, 0)?;
-            w.write(2, 3)?;
-            w.write(5, 0)?;
-            w.write(1, 1)?;
-            w.write(8, 0)?;
-            w.write(8, 0)?;
+            w.write::<2, u32>(3)?;
+            w.write::<12, u32>(13)?; // section_length
+            w.write::<16, u32>(0)?;
+            w.write::<2, u32>(3)?;
+            w.write::<5, u32>(0)?;
+            w.write::<1, u32>(1)?;
+            w.write::<8, u32>(0)?;
+            w.write::<8, u32>(0)?;
             // minimal valid PMT payload (4 bytes)
-            w.write(3, 7)?; // reserved
-            w.write(13, 123)?; // pcr_pid
-            w.write(4, 15)?; // reserved
-            w.write(12, 0)?; // program_info_length
-            w.write(32, 0) // CRC
+            w.write::<3, u32>(7)?; // reserved
+            w.write::<13, u32>(123)?; // pcr_pid
+            w.write::<4, u32>(15)?; // reserved
+            w.write::<12, u32>(0)?; // program_info_length
+            w.write::<32, u32>(0) // CRC
         });
         let header = psi::SectionCommonHeader::new(&section[..psi::SectionCommonHeader::SIZE]);
         let table_syntax_header =
@@ -1181,18 +1181,18 @@ pub(crate) mod test {
         let pid = packet::Pid::new(101);
         let mut processor = demultiplex::PmtProcessor::new(pid, 1001);
         let section = make_test_data(|w| {
-            w.write(8, 0x02)?; // table_id
+            w.write::<8, u32>(0x02)?; // table_id
             w.write_bit(true)?;
             w.write_bit(false)?;
-            w.write(2, 3)?;
-            w.write(12, 1022)?; // section_length (> 1021 limit)
-            w.write(16, 0)?;
-            w.write(2, 3)?;
-            w.write(5, 0)?;
-            w.write(1, 1)?;
-            w.write(8, 0)?;
-            w.write(8, 0)?;
-            w.write(32, 0)
+            w.write::<2, u32>(3)?;
+            w.write::<12, u32>(1022)?; // section_length (> 1021 limit)
+            w.write::<16, u32>(0)?;
+            w.write::<2, u32>(3)?;
+            w.write::<5, u32>(0)?;
+            w.write::<1, u32>(1)?;
+            w.write::<8, u32>(0)?;
+            w.write::<8, u32>(0)?;
+            w.write::<32, u32>(0)
         });
         let header = psi::SectionCommonHeader::new(&section[..psi::SectionCommonHeader::SIZE]);
         let table_syntax_header =
@@ -1218,18 +1218,18 @@ pub(crate) mod test {
         // 5 bytes table_syntax_header + 4 bytes CRC = 9, leaving 0 bytes for PMT payload.
         // PmtSection::from_bytes() needs at least 4 bytes (HEADER_SIZE), so this will fail.
         let section = make_test_data(|w| {
-            w.write(8, 0x02)?; // table_id
+            w.write::<8, u32>(0x02)?; // table_id
             w.write_bit(true)?;
             w.write_bit(false)?;
-            w.write(2, 3)?;
-            w.write(12, 9)?; // section_length
-            w.write(16, 0)?;
-            w.write(2, 3)?;
-            w.write(5, 0)?;
-            w.write(1, 1)?;
-            w.write(8, 0)?;
-            w.write(8, 0)?;
-            w.write(32, 0) // CRC
+            w.write::<2, u32>(3)?;
+            w.write::<12, u32>(9)?; // section_length
+            w.write::<16, u32>(0)?;
+            w.write::<2, u32>(3)?;
+            w.write::<5, u32>(0)?;
+            w.write::<1, u32>(1)?;
+            w.write::<8, u32>(0)?;
+            w.write::<8, u32>(0)?;
+            w.write::<32, u32>(0) // CRC
         });
         let header = psi::SectionCommonHeader::new(&section[..psi::SectionCommonHeader::SIZE]);
         let table_syntax_header =
@@ -1249,28 +1249,28 @@ pub(crate) mod test {
         let mut processor = demultiplex::PmtProcessor::new(pid, 1001);
         // Build a valid PMT header but with a truncated stream entry (3 bytes instead of 5)
         let section = make_test_data(|w| {
-            w.write(8, 0x02)?; // table_id
+            w.write::<8, u32>(0x02)?; // table_id
             w.write_bit(true)?;
             w.write_bit(false)?;
-            w.write(2, 3)?;
-            w.write(12, 16)?; // section_length
-                              // table syntax header
-            w.write(16, 0)?;
-            w.write(2, 3)?;
-            w.write(5, 0)?;
-            w.write(1, 1)?;
-            w.write(8, 0)?;
-            w.write(8, 0)?;
+            w.write::<2, u32>(3)?;
+            w.write::<12, u32>(16)?; // section_length
+                                     // table syntax header
+            w.write::<16, u32>(0)?;
+            w.write::<2, u32>(3)?;
+            w.write::<5, u32>(0)?;
+            w.write::<1, u32>(1)?;
+            w.write::<8, u32>(0)?;
+            w.write::<8, u32>(0)?;
             // PMT payload
-            w.write(3, 7)?; // reserved
-            w.write(13, 123)?; // pcr_pid
-            w.write(4, 15)?; // reserved
-            w.write(12, 0)?; // program_info_length
-                             // truncated stream entry: only 3 bytes, need 5
-            w.write(8, 0)?;
-            w.write(8, 0)?;
-            w.write(8, 0)?;
-            w.write(32, 0) // CRC
+            w.write::<3, u32>(7)?; // reserved
+            w.write::<13, u32>(123)?; // pcr_pid
+            w.write::<4, u32>(15)?; // reserved
+            w.write::<12, u32>(0)?; // program_info_length
+                                    // truncated stream entry: only 3 bytes, need 5
+            w.write::<8, u32>(0)?;
+            w.write::<8, u32>(0)?;
+            w.write::<8, u32>(0)?;
+            w.write::<32, u32>(0) // CRC
         });
         let header = psi::SectionCommonHeader::new(&section[..psi::SectionCommonHeader::SIZE]);
         let table_syntax_header =
@@ -1305,18 +1305,18 @@ pub(crate) mod test {
         let consumer = MockTsdtConsumer { called: false };
         let mut processor = super::TsdtProcessor::new(consumer);
         let section = make_test_data(|w| {
-            w.write(8, 0xFF)?; // wrong table_id
+            w.write::<8, u32>(0xFF)?; // wrong table_id
             w.write_bit(true)?;
             w.write_bit(false)?;
-            w.write(2, 3)?;
-            w.write(12, 9)?;
-            w.write(16, 0)?;
-            w.write(2, 3)?;
-            w.write(5, 0)?;
-            w.write(1, 1)?;
-            w.write(8, 0)?;
-            w.write(8, 0)?;
-            w.write(32, 0)
+            w.write::<2, u32>(3)?;
+            w.write::<12, u32>(9)?;
+            w.write::<16, u32>(0)?;
+            w.write::<2, u32>(3)?;
+            w.write::<5, u32>(0)?;
+            w.write::<1, u32>(1)?;
+            w.write::<8, u32>(0)?;
+            w.write::<8, u32>(0)?;
+            w.write::<32, u32>(0)
         });
         let header = psi::SectionCommonHeader::new(&section[..psi::SectionCommonHeader::SIZE]);
         let table_syntax_header =
@@ -1335,18 +1335,18 @@ pub(crate) mod test {
         let consumer = MockTsdtConsumer { called: false };
         let mut processor = super::TsdtProcessor::new(consumer);
         let section = make_test_data(|w| {
-            w.write(8, 0x03)?; // correct table_id
+            w.write::<8, u32>(0x03)?; // correct table_id
             w.write_bit(true)?;
             w.write_bit(false)?;
-            w.write(2, 3)?;
-            w.write(12, 1022)?; // section_length (> 1021 limit)
-            w.write(16, 0)?;
-            w.write(2, 3)?;
-            w.write(5, 0)?;
-            w.write(1, 1)?;
-            w.write(8, 0)?;
-            w.write(8, 0)?;
-            w.write(32, 0)
+            w.write::<2, u32>(3)?;
+            w.write::<12, u32>(1022)?; // section_length (> 1021 limit)
+            w.write::<16, u32>(0)?;
+            w.write::<2, u32>(3)?;
+            w.write::<5, u32>(0)?;
+            w.write::<1, u32>(1)?;
+            w.write::<8, u32>(0)?;
+            w.write::<8, u32>(0)?;
+            w.write::<32, u32>(0)
         });
         let header = psi::SectionCommonHeader::new(&section[..psi::SectionCommonHeader::SIZE]);
         let table_syntax_header =

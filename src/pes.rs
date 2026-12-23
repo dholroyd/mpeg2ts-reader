@@ -1452,13 +1452,13 @@ mod test {
             ts,
             1u64 << 33
         );
-        w.write(4, prefix & 0b1111)?;
-        w.write(3, (ts & 0b1_1100_0000_0000_0000_0000_0000_0000_0000) >> 30)?;
-        w.write(1, 1)?; // marker_bit
-        w.write(15, (ts & 0b0_0011_1111_1111_1111_1000_0000_0000_0000) >> 15)?;
-        w.write(1, 1)?; // marker_bit
-        w.write(15, ts & 0b0_0000_0000_0000_0000_0111_1111_1111_1111)?;
-        w.write(1, 1) // marker_bit
+        w.write::<4, _>(prefix & 0b1111)?;
+        w.write::<3, _>((ts & 0b1_1100_0000_0000_0000_0000_0000_0000_0000) >> 30)?;
+        w.write::<1, u32>(1)?; // marker_bit
+        w.write::<15, _>((ts & 0b0_0011_1111_1111_1111_1000_0000_0000_0000) >> 15)?;
+        w.write::<1, u32>(1)?; // marker_bit
+        w.write::<15, _>(ts & 0b0_0000_0000_0000_0000_0111_1111_1111_1111)?;
+        w.write::<1, u32>(1) // marker_bit
     }
 
     fn write_escr(
@@ -1478,21 +1478,15 @@ mod test {
             base,
             1u16 << 9
         );
-        w.write(2, 0b11)?; // reserved
-        w.write(
-            3,
-            (base & 0b1_1100_0000_0000_0000_0000_0000_0000_0000) >> 30,
-        )?;
-        w.write(1, 1)?; // marker_bit
-        w.write(
-            15,
-            (base & 0b0_0011_1111_1111_1111_1000_0000_0000_0000) >> 15,
-        )?;
-        w.write(1, 1)?; // marker_bit
-        w.write(15, base & 0b0_0000_0000_0000_0000_0111_1111_1111_1111)?;
-        w.write(1, 1)?; // marker_bit
-        w.write(9, extension)?;
-        w.write(1, 1) // marker_bit
+        w.write::<2, u32>(0b11)?; // reserved
+        w.write::<3, _>((base & 0b1_1100_0000_0000_0000_0000_0000_0000_0000) >> 30)?;
+        w.write::<1, u32>(1)?; // marker_bit
+        w.write::<15, _>((base & 0b0_0011_1111_1111_1111_1000_0000_0000_0000) >> 15)?;
+        w.write::<1, u32>(1)?; // marker_bit
+        w.write::<15, _>(base & 0b0_0000_0000_0000_0000_0111_1111_1111_1111)?;
+        w.write::<1, u32>(1)?; // marker_bit
+        w.write::<9, _>(extension)?;
+        w.write::<1, u32>(1) // marker_bit
     }
     fn write_es_rate(w: &mut BitWriter<Vec<u8>, BE>, rate: u32) -> Result<(), io::Error> {
         assert!(
@@ -1501,52 +1495,52 @@ mod test {
             rate,
             1u32 << 22
         );
-        w.write(1, 1)?; // marker_bit
-        w.write(22, rate)?;
-        w.write(1, 1) // marker_bit
+        w.write::<1, u32>(1)?; // marker_bit
+        w.write::<22, _>(rate)?;
+        w.write::<1, u32>(1) // marker_bit
     }
 
     #[test]
     fn parse_header() {
         let data = make_test_data(|w| {
-            w.write(24, 1)?; // packet_start_code_prefix
-            w.write(8, 7)?; // stream_id
-            w.write(16, 7)?; // PES_packet_length
+            w.write::<24, u32>(1)?; // packet_start_code_prefix
+            w.write::<8, u32>(7)?; // stream_id
+            w.write::<16, u32>(7)?; // PES_packet_length
 
-            w.write(2, 0b10)?; // check-bits
-            w.write(2, 0)?; // PES_scrambling_control
-            w.write(1, 0)?; // pes_priority
-            w.write(1, 1)?; // data_alignment_indicator
-            w.write(1, 0)?; // copyright
-            w.write(1, 0)?; // original_or_copy
-            w.write(2, 0b10)?; // PTS_DTS_flags
-            w.write(1, 1)?; // ESCR_flag
-            w.write(1, 1)?; // ES_rate_flag
-            w.write(1, 1)?; // DSM_trick_mode_flag
-            w.write(1, 1)?; // additional_copy_info_flag
-            w.write(1, 1)?; // PES_CRC_flag
-            w.write(1, 0)?; // PES_extension_flag
+            w.write::<2, u32>(0b10)?; // check-bits
+            w.write::<2, u32>(0)?; // PES_scrambling_control
+            w.write::<1, u32>(0)?; // pes_priority
+            w.write::<1, u32>(1)?; // data_alignment_indicator
+            w.write::<1, u32>(0)?; // copyright
+            w.write::<1, u32>(0)?; // original_or_copy
+            w.write::<2, u32>(0b10)?; // PTS_DTS_flags
+            w.write::<1, u32>(1)?; // ESCR_flag
+            w.write::<1, u32>(1)?; // ES_rate_flag
+            w.write::<1, u32>(1)?; // DSM_trick_mode_flag
+            w.write::<1, u32>(1)?; // additional_copy_info_flag
+            w.write::<1, u32>(1)?; // PES_CRC_flag
+            w.write::<1, u32>(0)?; // PES_extension_flag
             let pes_header_length = 5  // PTS
                 + 6  // ESCR
                 + 3  // es_rate
                 + 1  // DSM trick mode
                 + 1  // additional_copy_info
                 + 2; // previous_PES_packet_CRC
-            w.write(8, pes_header_length)?; // PES_data_length (size of fields that follow)
+            w.write::<8, _>(pes_header_length)?; // PES_data_length (size of fields that follow)
             write_ts(w, 123456789, 0b0010)?; // PTS
             write_escr(w, 0b111111111111111111111111111111111, 234)?;
             write_es_rate(w, 1234567)?;
 
             // DSM_trick_mode,
-            w.write(3, 0b00)?; // trick_mode_control (== fast_forward)
-            w.write(2, 2)?; // field_id
+            w.write::<3, u32>(0b00)?; // trick_mode_control (== fast_forward)
+            w.write::<2, u32>(2)?; // field_id
             w.write_bit(true)?; // intra_slice_refresh
-            w.write(2, 0)?; // frequency_truncation
+            w.write::<2, u32>(0)?; // frequency_truncation
 
             // additonal_copy_info,
-            w.write(1, 1)?; // marker_bit
-            w.write(7, 123)?; // additional_copy_info
-            w.write(16, 54321) // previous_PES_packet_CRC
+            w.write::<1, u32>(1)?; // marker_bit
+            w.write::<7, u32>(123)?; // additional_copy_info
+            w.write::<16, u32>(54321) // previous_PES_packet_CRC
         });
         let header = pes::PesHeader::from_bytes(&data[..]).unwrap();
         assert_eq!(pes::StreamId(7), header.stream_id());
@@ -1761,28 +1755,28 @@ mod test {
     #[test]
     fn header_length_doesnt_fit() {
         let data = make_test_data(|w| {
-            w.write(24, 1)?; // packet_start_code_prefix
-            w.write(8, 7)?; // stream_id
-            w.write(16, 7)?; // PES_packet_length
+            w.write::<24, u32>(1)?; // packet_start_code_prefix
+            w.write::<8, u32>(7)?; // stream_id
+            w.write::<16, u32>(7)?; // PES_packet_length
 
-            w.write(2, 0b10)?; // check-bits
-            w.write(2, 0)?; // PES_scrambling_control
-            w.write(1, 0)?; // pes_priority
-            w.write(1, 1)?; // data_alignment_indicator
-            w.write(1, 0)?; // copyright
-            w.write(1, 0)?; // original_or_copy
-            w.write(2, 0b00)?; // PTS_DTS_flags
-            w.write(1, 0)?; // ESCR_flag
-            w.write(1, 0)?; // ES_rate_flag
-            w.write(1, 0)?; // DSM_trick_mode_flag
-            w.write(1, 0)?; // additional_copy_info_flag
-            w.write(1, 1)?; // PES_CRC_flag
-            w.write(1, 0)?; // PES_extension_flag
+            w.write::<2, u32>(0b10)?; // check-bits
+            w.write::<2, u32>(0)?; // PES_scrambling_control
+            w.write::<1, u32>(0)?; // pes_priority
+            w.write::<1, u32>(1)?; // data_alignment_indicator
+            w.write::<1, u32>(0)?; // copyright
+            w.write::<1, u32>(0)?; // original_or_copy
+            w.write::<2, u32>(0b00)?; // PTS_DTS_flags
+            w.write::<1, u32>(0)?; // ESCR_flag
+            w.write::<1, u32>(0)?; // ES_rate_flag
+            w.write::<1, u32>(0)?; // DSM_trick_mode_flag
+            w.write::<1, u32>(0)?; // additional_copy_info_flag
+            w.write::<1, u32>(1)?; // PES_CRC_flag
+            w.write::<1, u32>(0)?; // PES_extension_flag
             let pes_header_length = 2; // previous_PES_packet_CRC
-            w.write(8, pes_header_length)?; // PES_data_length (size of fields that follow)
+            w.write::<8, _>(pes_header_length)?; // PES_data_length (size of fields that follow)
 
             // deliberately write 1 byte where 2 bytes are expected
-            w.write(8, 1) // INVALID previous_PES_packet_CRC
+            w.write::<8, u32>(1) // INVALID previous_PES_packet_CRC
         });
         // the buffer generated is now one byte too short, so attempting to get the PES contents
         // should fail,
@@ -1796,29 +1790,29 @@ mod test {
     #[test]
     fn pes_header_data_length_too_short() {
         let data = make_test_data(|w| {
-            w.write(24, 1)?; // packet_start_code_prefix
-            w.write(8, 7)?; // stream_id
-            w.write(16, 7)?; // PES_packet_length
+            w.write::<24, u32>(1)?; // packet_start_code_prefix
+            w.write::<8, u32>(7)?; // stream_id
+            w.write::<16, u32>(7)?; // PES_packet_length
 
-            w.write(2, 0b10)?; // check-bits
-            w.write(2, 0)?; // PES_scrambling_control
-            w.write(1, 0)?; // pes_priority
-            w.write(1, 1)?; // data_alignment_indicator
-            w.write(1, 0)?; // copyright
-            w.write(1, 0)?; // original_or_copy
-            w.write(2, 0b00)?; // PTS_DTS_flags
-            w.write(1, 0)?; // ESCR_flag
-            w.write(1, 0)?; // ES_rate_flag
-            w.write(1, 0)?; // DSM_trick_mode_flag
-            w.write(1, 0)?; // additional_copy_info_flag
-            w.write(1, 1)?; // PES_CRC_flag
-            w.write(1, 0)?; // PES_extension_flag
+            w.write::<2, u32>(0b10)?; // check-bits
+            w.write::<2, u32>(0)?; // PES_scrambling_control
+            w.write::<1, u32>(0)?; // pes_priority
+            w.write::<1, u32>(1)?; // data_alignment_indicator
+            w.write::<1, u32>(0)?; // copyright
+            w.write::<1, u32>(0)?; // original_or_copy
+            w.write::<2, u32>(0b00)?; // PTS_DTS_flags
+            w.write::<1, u32>(0)?; // ESCR_flag
+            w.write::<1, u32>(0)?; // ES_rate_flag
+            w.write::<1, u32>(0)?; // DSM_trick_mode_flag
+            w.write::<1, u32>(0)?; // additional_copy_info_flag
+            w.write::<1, u32>(1)?; // PES_CRC_flag
+            w.write::<1, u32>(0)?; // PES_extension_flag
             let pes_header_length = 1; // invalid; we need two bytes for previous_PES_packet_CRC
-            w.write(8, pes_header_length)?; // PES_header_data_length (size of fields that follow)
+            w.write::<8, _>(pes_header_length)?; // PES_header_data_length (size of fields that follow)
 
             // we put the correct number of bytes into the buffer, but the pes_header_length above
             // doesn't reflect what's actually here
-            w.write(8, 2) // previous_PES_packet_CRC
+            w.write::<8, u32>(2) // previous_PES_packet_CRC
         });
         let header = pes::PesHeader::from_bytes(&data[..]).unwrap();
         assert!(matches!(
@@ -1939,40 +1933,40 @@ mod test {
     fn test_pes_parsed_contents_debug() {
         // Test the Debug implementation with most optional fields present
         let data = make_test_data(|w| {
-            w.write(2, 0b10)?; // check-bits
-            w.write(2, 0)?; // PES_scrambling_control
-            w.write(1, 1)?; // pes_priority
-            w.write(1, 1)?; // data_alignment_indicator
-            w.write(1, 0)?; // copyright
-            w.write(1, 1)?; // original_or_copy
-            w.write(2, 0b11)?; // PTS_DTS_flags (both present)
-            w.write(1, 1)?; // ESCR_flag
-            w.write(1, 1)?; // ES_rate_flag
-            w.write(1, 1)?; // DSM_trick_mode_flag
-            w.write(1, 1)?; // additional_copy_info_flag
-            w.write(1, 1)?; // PES_CRC_flag
-            w.write(1, 0)?; // PES_extension_flag
+            w.write::<2, u32>(0b10)?; // check-bits
+            w.write::<2, u32>(0)?; // PES_scrambling_control
+            w.write::<1, u32>(1)?; // pes_priority
+            w.write::<1, u32>(1)?; // data_alignment_indicator
+            w.write::<1, u32>(0)?; // copyright
+            w.write::<1, u32>(1)?; // original_or_copy
+            w.write::<2, u32>(0b11)?; // PTS_DTS_flags (both present)
+            w.write::<1, u32>(1)?; // ESCR_flag
+            w.write::<1, u32>(1)?; // ES_rate_flag
+            w.write::<1, u32>(1)?; // DSM_trick_mode_flag
+            w.write::<1, u32>(1)?; // additional_copy_info_flag
+            w.write::<1, u32>(1)?; // PES_CRC_flag
+            w.write::<1, u32>(0)?; // PES_extension_flag
             let pes_header_length = 10  // PTS + DTS
                 + 6  // ESCR
                 + 3  // es_rate
                 + 1  // DSM trick mode
                 + 1  // additional_copy_info
                 + 2; // previous_PES_packet_CRC
-            w.write(8, pes_header_length)?; // PES_header_data_length
+            w.write::<8, _>(pes_header_length)?; // PES_header_data_length
             write_ts(w, 123456789, 0b0011)?; // PTS
             write_ts(w, 987654321, 0b0001)?; // DTS
             write_escr(w, 0xAABBCCDD, 123)?;
             write_es_rate(w, 500000)?;
 
             // DSM_trick_mode (slow motion)
-            w.write(3, 0b001)?; // trick_mode_control (== slow_motion)
-            w.write(5, 7)?; // rep_cntrl
+            w.write::<3, u32>(0b001)?; // trick_mode_control (== slow_motion)
+            w.write::<5, u32>(7)?; // rep_cntrl
 
             // additional_copy_info
-            w.write(1, 1)?; // marker_bit
-            w.write(7, 42)?; // additional_copy_info
+            w.write::<1, u32>(1)?; // marker_bit
+            w.write::<7, u32>(42)?; // additional_copy_info
 
-            w.write(16, 12345) // previous_PES_packet_CRC
+            w.write::<16, u32>(12345) // previous_PES_packet_CRC
         });
 
         let contents = PesParsedContents::from_bytes(&data[..]).unwrap();
@@ -1996,20 +1990,20 @@ mod test {
     fn test_pes_parsed_contents_debug_minimal() {
         // Test Debug implementation with minimal optional fields
         let data = make_test_data(|w| {
-            w.write(2, 0b10)?; // check-bits
-            w.write(2, 0)?; // PES_scrambling_control
-            w.write(1, 0)?; // pes_priority
-            w.write(1, 0)?; // data_alignment_indicator
-            w.write(1, 0)?; // copyright
-            w.write(1, 0)?; // original_or_copy
-            w.write(2, 0b10)?; // PTS_DTS_flags (only PTS)
-            w.write(1, 0)?; // ESCR_flag
-            w.write(1, 0)?; // ES_rate_flag
-            w.write(1, 0)?; // DSM_trick_mode_flag
-            w.write(1, 0)?; // additional_copy_info_flag
-            w.write(1, 0)?; // PES_CRC_flag
-            w.write(1, 0)?; // PES_extension_flag
-            w.write(8, 5)?; // PES_header_data_length (only PTS)
+            w.write::<2, u32>(0b10)?; // check-bits
+            w.write::<2, u32>(0)?; // PES_scrambling_control
+            w.write::<1, u32>(0)?; // pes_priority
+            w.write::<1, u32>(0)?; // data_alignment_indicator
+            w.write::<1, u32>(0)?; // copyright
+            w.write::<1, u32>(0)?; // original_or_copy
+            w.write::<2, u32>(0b10)?; // PTS_DTS_flags (only PTS)
+            w.write::<1, u32>(0)?; // ESCR_flag
+            w.write::<1, u32>(0)?; // ES_rate_flag
+            w.write::<1, u32>(0)?; // DSM_trick_mode_flag
+            w.write::<1, u32>(0)?; // additional_copy_info_flag
+            w.write::<1, u32>(0)?; // PES_CRC_flag
+            w.write::<1, u32>(0)?; // PES_extension_flag
+            w.write::<8, u32>(5)?; // PES_header_data_length (only PTS)
             write_ts(w, 555555, 0b0010) // PTS only
         });
 
@@ -2094,26 +2088,26 @@ mod test {
 
         // Create PES header data
         let pes_data = make_test_data(|w| {
-            w.write(24, 1)?; // packet_start_code_prefix
-            w.write(8, 0xE0)?; // stream_id (video)
-            w.write(16, 0)?; // PES_packet_length (unbounded)
-            w.write(2, 0b10)?; // check-bits
-            w.write(2, 0)?; // PES_scrambling_control
-            w.write(1, 0)?; // pes_priority
-            w.write(1, 0)?; // data_alignment_indicator
-            w.write(1, 0)?; // copyright
-            w.write(1, 0)?; // original_or_copy
-            w.write(2, 0b00)?; // PTS_DTS_flags (none)
-            w.write(1, 0)?; // ESCR_flag
-            w.write(1, 0)?; // ES_rate_flag
-            w.write(1, 0)?; // DSM_trick_mode_flag
-            w.write(1, 0)?; // additional_copy_info_flag
-            w.write(1, 0)?; // PES_CRC_flag
-            w.write(1, 0)?; // PES_extension_flag
-            w.write(8, 0)?; // PES_header_data_length
-                            // some payload data
-            w.write(32, 0x12345678u32)?;
-            w.write(32, 0xABCDEF01u32)
+            w.write::<24, u32>(1)?; // packet_start_code_prefix
+            w.write::<8, u32>(0xE0)?; // stream_id (video)
+            w.write::<16, u32>(0)?; // PES_packet_length (unbounded)
+            w.write::<2, u32>(0b10)?; // check-bits
+            w.write::<2, u32>(0)?; // PES_scrambling_control
+            w.write::<1, u32>(0)?; // pes_priority
+            w.write::<1, u32>(0)?; // data_alignment_indicator
+            w.write::<1, u32>(0)?; // copyright
+            w.write::<1, u32>(0)?; // original_or_copy
+            w.write::<2, u32>(0b00)?; // PTS_DTS_flags (none)
+            w.write::<1, u32>(0)?; // ESCR_flag
+            w.write::<1, u32>(0)?; // ES_rate_flag
+            w.write::<1, u32>(0)?; // DSM_trick_mode_flag
+            w.write::<1, u32>(0)?; // additional_copy_info_flag
+            w.write::<1, u32>(0)?; // PES_CRC_flag
+            w.write::<1, u32>(0)?; // PES_extension_flag
+            w.write::<8, u32>(0)?; // PES_header_data_length
+                                   // some payload data
+            w.write::<32, _>(0x12345678u32)?;
+            w.write::<32, _>(0xABCDEF01u32)
         });
 
         // First packet: has payload, continuity counter = 5
@@ -2180,14 +2174,14 @@ mod test {
     #[test]
     fn pes_extension_private_data() {
         let data = make_test_data(|w| {
-            w.write(1, 1u8)?; // PES_private_data_flag
-            w.write(1, 0u8)?; // pack_header_field_flag
-            w.write(1, 0u8)?; // program_packet_sequence_counter_flag
-            w.write(1, 0u8)?; // P-STD_buffer_flag
-            w.write(1, 0u8)?; // PES_extension_flag_2
-            w.write(3, 0b111u8)?; // reserved
+            w.write::<1, _>(1u8)?; // PES_private_data_flag
+            w.write::<1, _>(0u8)?; // pack_header_field_flag
+            w.write::<1, _>(0u8)?; // program_packet_sequence_counter_flag
+            w.write::<1, _>(0u8)?; // P-STD_buffer_flag
+            w.write::<1, _>(0u8)?; // PES_extension_flag_2
+            w.write::<3, _>(0b111u8)?; // reserved
             for i in 0u8..16 {
-                w.write(8, i)?;
+                w.write::<8, _>(i)?;
             }
             Ok(())
         });
@@ -2210,17 +2204,17 @@ mod test {
     #[test]
     fn pes_extension_program_packet_sequence_counter() {
         let data = make_test_data(|w| {
-            w.write(1, 0u8)?; // PES_private_data_flag
-            w.write(1, 0u8)?; // pack_header_field_flag
-            w.write(1, 1u8)?; // program_packet_sequence_counter_flag
-            w.write(1, 0u8)?; // P-STD_buffer_flag
-            w.write(1, 0u8)?; // PES_extension_flag_2
-            w.write(3, 0b111u8)?; // reserved
-            w.write(1, 1u8)?; // marker_bit
-            w.write(7, 42u8)?; // program_packet_sequence_counter
-            w.write(1, 1u8)?; // marker_bit
-            w.write(1, 1u8)?; // MPEG1_MPEG2_identifier
-            w.write(6, 15u8)?; // original_stuff_length
+            w.write::<1, _>(0u8)?; // PES_private_data_flag
+            w.write::<1, _>(0u8)?; // pack_header_field_flag
+            w.write::<1, _>(1u8)?; // program_packet_sequence_counter_flag
+            w.write::<1, _>(0u8)?; // P-STD_buffer_flag
+            w.write::<1, _>(0u8)?; // PES_extension_flag_2
+            w.write::<3, _>(0b111u8)?; // reserved
+            w.write::<1, _>(1u8)?; // marker_bit
+            w.write::<7, _>(42u8)?; // program_packet_sequence_counter
+            w.write::<1, _>(1u8)?; // marker_bit
+            w.write::<1, _>(1u8)?; // MPEG1_MPEG2_identifier
+            w.write::<6, _>(15u8)?; // original_stuff_length
             Ok(())
         });
         let ext = PesExtension::from_bytes(&data).unwrap();
@@ -2233,15 +2227,15 @@ mod test {
     #[test]
     fn pes_extension_p_std_buffer() {
         let data = make_test_data(|w| {
-            w.write(1, 0u8)?; // PES_private_data_flag
-            w.write(1, 0u8)?; // pack_header_field_flag
-            w.write(1, 0u8)?; // program_packet_sequence_counter_flag
-            w.write(1, 1u8)?; // P-STD_buffer_flag
-            w.write(1, 0u8)?; // PES_extension_flag_2
-            w.write(3, 0b111u8)?; // reserved
-            w.write(2, 0b01u8)?; // '01' marker
-            w.write(1, 1u8)?; // P-STD_buffer_scale (1 = 1024-byte units)
-            w.write(13, 100u16)?; // P-STD_buffer_size
+            w.write::<1, _>(0u8)?; // PES_private_data_flag
+            w.write::<1, _>(0u8)?; // pack_header_field_flag
+            w.write::<1, _>(0u8)?; // program_packet_sequence_counter_flag
+            w.write::<1, _>(1u8)?; // P-STD_buffer_flag
+            w.write::<1, _>(0u8)?; // PES_extension_flag_2
+            w.write::<3, _>(0b111u8)?; // reserved
+            w.write::<2, _>(0b01u8)?; // '01' marker
+            w.write::<1, _>(1u8)?; // P-STD_buffer_scale (1 = 1024-byte units)
+            w.write::<13, _>(100u16)?; // P-STD_buffer_size
             Ok(())
         });
         let ext = PesExtension::from_bytes(&data).unwrap();
@@ -2254,15 +2248,15 @@ mod test {
     #[test]
     fn pes_extension_p_std_buffer_scale_128() {
         let data = make_test_data(|w| {
-            w.write(1, 0u8)?; // PES_private_data_flag
-            w.write(1, 0u8)?; // pack_header_field_flag
-            w.write(1, 0u8)?; // program_packet_sequence_counter_flag
-            w.write(1, 1u8)?; // P-STD_buffer_flag
-            w.write(1, 0u8)?; // PES_extension_flag_2
-            w.write(3, 0b111u8)?; // reserved
-            w.write(2, 0b01u8)?; // '01' marker
-            w.write(1, 0u8)?; // P-STD_buffer_scale (0 = 128-byte units)
-            w.write(13, 200u16)?; // P-STD_buffer_size
+            w.write::<1, _>(0u8)?; // PES_private_data_flag
+            w.write::<1, _>(0u8)?; // pack_header_field_flag
+            w.write::<1, _>(0u8)?; // program_packet_sequence_counter_flag
+            w.write::<1, _>(1u8)?; // P-STD_buffer_flag
+            w.write::<1, _>(0u8)?; // PES_extension_flag_2
+            w.write::<3, _>(0b111u8)?; // reserved
+            w.write::<2, _>(0b01u8)?; // '01' marker
+            w.write::<1, _>(0u8)?; // P-STD_buffer_scale (0 = 128-byte units)
+            w.write::<13, _>(200u16)?; // P-STD_buffer_size
             Ok(())
         });
         let ext = PesExtension::from_bytes(&data).unwrap();
@@ -2275,20 +2269,20 @@ mod test {
     #[test]
     fn pes_extension_multiple_fields() {
         let data = make_test_data(|w| {
-            w.write(1, 1u8)?; // PES_private_data_flag
-            w.write(1, 0u8)?; // pack_header_field_flag
-            w.write(1, 0u8)?; // program_packet_sequence_counter_flag
-            w.write(1, 1u8)?; // P-STD_buffer_flag
-            w.write(1, 0u8)?; // PES_extension_flag_2
-            w.write(3, 0b111u8)?; // reserved
-                                  // 16 bytes of private data
+            w.write::<1, _>(1u8)?; // PES_private_data_flag
+            w.write::<1, _>(0u8)?; // pack_header_field_flag
+            w.write::<1, _>(0u8)?; // program_packet_sequence_counter_flag
+            w.write::<1, _>(1u8)?; // P-STD_buffer_flag
+            w.write::<1, _>(0u8)?; // PES_extension_flag_2
+            w.write::<3, _>(0b111u8)?; // reserved
+                                       // 16 bytes of private data
             for _ in 0u8..16 {
-                w.write(8, 0xAAu8)?;
+                w.write::<8, _>(0xAAu8)?;
             }
             // P-STD buffer
-            w.write(2, 0b01u8)?; // '01' marker
-            w.write(1, 0u8)?; // P-STD_buffer_scale (0 = 128-byte units)
-            w.write(13, 50u16)?; // P-STD_buffer_size
+            w.write::<2, _>(0b01u8)?; // '01' marker
+            w.write::<1, _>(0u8)?; // P-STD_buffer_scale (0 = 128-byte units)
+            w.write::<13, _>(50u16)?; // P-STD_buffer_size
             Ok(())
         });
         let ext = PesExtension::from_bytes(&data).unwrap();
@@ -2307,21 +2301,15 @@ mod test {
         base: u64,
         extension: u16,
     ) -> Result<(), io::Error> {
-        w.write(2, 0b01u8)?; // '01' (MPEG-2 pack header identifier)
-        w.write(
-            3,
-            (base & 0b1_1100_0000_0000_0000_0000_0000_0000_0000) >> 30,
-        )?;
-        w.write(1, 1u8)?; // marker_bit
-        w.write(
-            15,
-            (base & 0b0_0011_1111_1111_1111_1000_0000_0000_0000) >> 15,
-        )?;
-        w.write(1, 1u8)?; // marker_bit
-        w.write(15, base & 0b0_0000_0000_0000_0000_0111_1111_1111_1111)?;
-        w.write(1, 1u8)?; // marker_bit
-        w.write(9, extension)?;
-        w.write(1, 1u8) // marker_bit
+        w.write::<2, _>(0b01u8)?; // '01' (MPEG-2 pack header identifier)
+        w.write::<3, _>((base & 0b1_1100_0000_0000_0000_0000_0000_0000_0000) >> 30)?;
+        w.write::<1, _>(1u8)?; // marker_bit
+        w.write::<15, _>((base & 0b0_0011_1111_1111_1111_1000_0000_0000_0000) >> 15)?;
+        w.write::<1, _>(1u8)?; // marker_bit
+        w.write::<15, _>(base & 0b0_0000_0000_0000_0000_0111_1111_1111_1111)?;
+        w.write::<1, _>(1u8)?; // marker_bit
+        w.write::<9, _>(extension)?;
+        w.write::<1, _>(1u8) // marker_bit
     }
 
     #[test]
@@ -2330,21 +2318,21 @@ mod test {
         let scr_extension: u16 = 234;
         let mux_rate: u32 = 1234567;
         let data = make_test_data(|w| {
-            w.write(1, 0u8)?; // PES_private_data_flag
-            w.write(1, 1u8)?; // pack_header_field_flag
-            w.write(1, 0u8)?; // program_packet_sequence_counter_flag
-            w.write(1, 0u8)?; // P-STD_buffer_flag
-            w.write(1, 0u8)?; // PES_extension_flag_2
-            w.write(3, 0b111u8)?; // reserved
-            w.write(8, 14u8)?; // pack_field_length (14 bytes for pack_header)
-                               // pack_header():
-            w.write(32, 0x000001BAu32)?; // pack_start_code
+            w.write::<1, _>(0u8)?; // PES_private_data_flag
+            w.write::<1, _>(1u8)?; // pack_header_field_flag
+            w.write::<1, _>(0u8)?; // program_packet_sequence_counter_flag
+            w.write::<1, _>(0u8)?; // P-STD_buffer_flag
+            w.write::<1, _>(0u8)?; // PES_extension_flag_2
+            w.write::<3, _>(0b111u8)?; // reserved
+            w.write::<8, _>(14u8)?; // pack_field_length (14 bytes for pack_header)
+                                    // pack_header():
+            w.write::<32, _>(0x000001BAu32)?; // pack_start_code
             write_pack_scr(w, scr_base, scr_extension)?;
-            w.write(22, mux_rate)?; // program_mux_rate
-            w.write(1, 1u8)?; // marker_bit
-            w.write(1, 1u8)?; // marker_bit
-            w.write(5, 0b11111u8)?; // reserved
-            w.write(3, 0u8)?; // pack_stuffing_length
+            w.write::<22, _>(mux_rate)?; // program_mux_rate
+            w.write::<1, _>(1u8)?; // marker_bit
+            w.write::<1, _>(1u8)?; // marker_bit
+            w.write::<5, _>(0b11111u8)?; // reserved
+            w.write::<3, _>(0u8)?; // pack_stuffing_length
             Ok(())
         });
         let ext = PesExtension::from_bytes(&data).unwrap();
@@ -2358,16 +2346,16 @@ mod test {
     #[test]
     fn pes_extension_stream_id_extension() {
         let data = make_test_data(|w| {
-            w.write(1, 0u8)?; // PES_private_data_flag
-            w.write(1, 0u8)?; // pack_header_field_flag
-            w.write(1, 0u8)?; // program_packet_sequence_counter_flag
-            w.write(1, 0u8)?; // P-STD_buffer_flag
-            w.write(1, 1u8)?; // PES_extension_flag_2
-            w.write(3, 0b111u8)?; // reserved
-            w.write(1, 1u8)?; // marker_bit
-            w.write(7, 1u8)?; // PES_extension_field_length
-            w.write(1, 0u8)?; // stream_id_extension_flag (0 = stream_id_extension present)
-            w.write(7, 0x55u8)?; // stream_id_extension
+            w.write::<1, _>(0u8)?; // PES_private_data_flag
+            w.write::<1, _>(0u8)?; // pack_header_field_flag
+            w.write::<1, _>(0u8)?; // program_packet_sequence_counter_flag
+            w.write::<1, _>(0u8)?; // P-STD_buffer_flag
+            w.write::<1, _>(1u8)?; // PES_extension_flag_2
+            w.write::<3, _>(0b111u8)?; // reserved
+            w.write::<1, _>(1u8)?; // marker_bit
+            w.write::<7, _>(1u8)?; // PES_extension_field_length
+            w.write::<1, _>(0u8)?; // stream_id_extension_flag (0 = stream_id_extension present)
+            w.write::<7, _>(0x55u8)?; // stream_id_extension
             Ok(())
         });
         let ext = PesExtension::from_bytes(&data).unwrap();
@@ -2379,18 +2367,18 @@ mod test {
     fn pes_extension_tref() {
         let tref_val: u64 = 123456789;
         let data = make_test_data(|w| {
-            w.write(1, 0u8)?; // PES_private_data_flag
-            w.write(1, 0u8)?; // pack_header_field_flag
-            w.write(1, 0u8)?; // program_packet_sequence_counter_flag
-            w.write(1, 0u8)?; // P-STD_buffer_flag
-            w.write(1, 1u8)?; // PES_extension_flag_2
-            w.write(3, 0b111u8)?; // reserved
-            w.write(1, 1u8)?; // marker_bit
-            w.write(7, 6u8)?; // PES_extension_field_length (1 + 5 bytes)
-            w.write(1, 1u8)?; // stream_id_extension_flag (1 = extended form)
-            w.write(6, 0b111111u8)?; // reserved
-            w.write(1, 0u8)?; // tref_extension_flag (0 = TREF present)
-                              // TREF uses same 5-byte encoding as PTS/DTS
+            w.write::<1, _>(0u8)?; // PES_private_data_flag
+            w.write::<1, _>(0u8)?; // pack_header_field_flag
+            w.write::<1, _>(0u8)?; // program_packet_sequence_counter_flag
+            w.write::<1, _>(0u8)?; // P-STD_buffer_flag
+            w.write::<1, _>(1u8)?; // PES_extension_flag_2
+            w.write::<3, _>(0b111u8)?; // reserved
+            w.write::<1, _>(1u8)?; // marker_bit
+            w.write::<7, _>(6u8)?; // PES_extension_field_length (1 + 5 bytes)
+            w.write::<1, _>(1u8)?; // stream_id_extension_flag (1 = extended form)
+            w.write::<6, _>(0b111111u8)?; // reserved
+            w.write::<1, _>(0u8)?; // tref_extension_flag (0 = TREF present)
+                                   // TREF uses same 5-byte encoding as PTS/DTS
             write_ts(w, tref_val, 0b0000)?;
             Ok(())
         });
@@ -2414,38 +2402,38 @@ mod test {
     #[test]
     fn pes_extension_in_full_header() {
         let data = make_test_data(|w| {
-            w.write(24, 1u32)?; // packet_start_code_prefix
-            w.write(8, 7u8)?; // stream_id
-            w.write(16, 0u16)?; // PES_packet_length (unbounded)
+            w.write::<24, _>(1u32)?; // packet_start_code_prefix
+            w.write::<8, _>(7u8)?; // stream_id
+            w.write::<16, _>(0u16)?; // PES_packet_length (unbounded)
 
-            w.write(2, 0b10u8)?; // check-bits
-            w.write(2, 0u8)?; // PES_scrambling_control
-            w.write(1, 0u8)?; // pes_priority
-            w.write(1, 0u8)?; // data_alignment_indicator
-            w.write(1, 0u8)?; // copyright
-            w.write(1, 0u8)?; // original_or_copy
-            w.write(2, 0b00u8)?; // PTS_DTS_flags
-            w.write(1, 0u8)?; // ESCR_flag
-            w.write(1, 0u8)?; // ES_rate_flag
-            w.write(1, 0u8)?; // DSM_trick_mode_flag
-            w.write(1, 0u8)?; // additional_copy_info_flag
-            w.write(1, 0u8)?; // PES_CRC_flag
-            w.write(1, 1u8)?; // PES_extension_flag
+            w.write::<2, _>(0b10u8)?; // check-bits
+            w.write::<2, _>(0u8)?; // PES_scrambling_control
+            w.write::<1, _>(0u8)?; // pes_priority
+            w.write::<1, _>(0u8)?; // data_alignment_indicator
+            w.write::<1, _>(0u8)?; // copyright
+            w.write::<1, _>(0u8)?; // original_or_copy
+            w.write::<2, _>(0b00u8)?; // PTS_DTS_flags
+            w.write::<1, _>(0u8)?; // ESCR_flag
+            w.write::<1, _>(0u8)?; // ES_rate_flag
+            w.write::<1, _>(0u8)?; // DSM_trick_mode_flag
+            w.write::<1, _>(0u8)?; // additional_copy_info_flag
+            w.write::<1, _>(0u8)?; // PES_CRC_flag
+            w.write::<1, _>(1u8)?; // PES_extension_flag
             let ext_size = 1 + 2; // extension flags byte + P-STD buffer
-            w.write(8, ext_size as u8)?; // PES_header_data_length
+            w.write::<8, _>(ext_size as u8)?; // PES_header_data_length
 
             // PES extension flags byte
-            w.write(1, 0u8)?; // PES_private_data_flag
-            w.write(1, 0u8)?; // pack_header_field_flag
-            w.write(1, 0u8)?; // program_packet_sequence_counter_flag
-            w.write(1, 1u8)?; // P-STD_buffer_flag
-            w.write(1, 0u8)?; // PES_extension_flag_2
-            w.write(3, 0b111u8)?; // reserved
+            w.write::<1, _>(0u8)?; // PES_private_data_flag
+            w.write::<1, _>(0u8)?; // pack_header_field_flag
+            w.write::<1, _>(0u8)?; // program_packet_sequence_counter_flag
+            w.write::<1, _>(1u8)?; // P-STD_buffer_flag
+            w.write::<1, _>(0u8)?; // PES_extension_flag_2
+            w.write::<3, _>(0b111u8)?; // reserved
 
             // P-STD buffer (2 bytes)
-            w.write(2, 0b01u8)?; // '01' marker
-            w.write(1, 1u8)?; // P-STD_buffer_scale
-            w.write(13, 256u16)?; // P-STD_buffer_size
+            w.write::<2, _>(0b01u8)?; // '01' marker
+            w.write::<1, _>(1u8)?; // P-STD_buffer_scale
+            w.write::<13, _>(256u16)?; // P-STD_buffer_size
 
             Ok(())
         });
