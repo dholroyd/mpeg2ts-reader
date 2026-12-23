@@ -16,16 +16,16 @@ jobs:
 
       - run: sudo apt-get install valgrind
 
-      - name: Install iai-callgrind-runner
+      - name: Install gungraun-runner
         run: |
           version=$(cargo metadata --format-version=1 |\
-            jq '.packages[] | select(.name == "iai-callgrind").version' |\
+            jq '.packages[] | select(.name == "gungraun").version' |\
             tr -d '"'
           )
-          cargo binstall --no-confirm iai-callgrind-runner --version $version --root $PWD/iai
+          cargo binstall --no-confirm gungraun-runner --version $version --root $PWD/gungraun
 
       - run: |
-          IAI_CALLGRIND_COLOR=never IAI_CALLGRIND_RUNNER=$PWD/iai/bin/iai-callgrind-runner cargo bench --bench ci_bench > benchmark_results.txt
+          GUNGRAUN_COLOR=never GUNGRAUN_RUNNER=$PWD/gungraun/bin/gungraun-runner cargo bench --bench ci_bench > benchmark_results.txt
       - name: Upload Benchmark Results
         uses: actions/upload-artifact@v7
         with:

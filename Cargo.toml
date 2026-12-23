@@ -21,9 +21,9 @@ smptera-format-identifiers-rust = "0.5.0"
 assert_matches = "1.5.0"
 bitstream-io = "2.2"
 criterion = "0.8.2"
+gungraun = "=0.20.2"
 hex-literal = "0.2.1"
 hex-slice = "0.1.4"
-iai-callgrind = "=0.16.1"
 
 [[bench]]
 name = "bench"

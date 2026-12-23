@@ -28,20 +28,20 @@ jobs:
 
       - run: sudo apt update && sudo apt install valgrind
 
-      - name: Install iai-callgrind-runner
+      - name: Install gungraun-runner
         run: |
           version=$(cargo metadata --format-version=1 |\
-            jq '.packages[] | select(.name == "iai-callgrind").version' |\
+            jq '.packages[] | select(.name == "gungraun").version' |\
             tr -d '"'
           )
-          cargo binstall iai-callgrind-runner --no-confirm --version $version --root $PWD/iai/
+          cargo binstall gungraun-runner --no-confirm --version $version --root $PWD/gungraun/
 
       - run: |
-          IAI_CALLGRIND_COLOR=never IAI_CALLGRIND_RUNNER=$PWD/iai/bin/iai-callgrind-runner cargo bench --bench ci_bench > perf.txt
+          GUNGRAUN_COLOR=never GUNGRAUN_RUNNER=$PWD/gungraun/bin/gungraun-runner cargo bench --bench ci_bench > perf.txt
       - run: |
           bencher run \
           --branch "$GITHUB_REF_NAME" \
           --err \
-          --adapter rust_iai_callgrind \
+          --adapter rust_gungraun \
           --hash "$GITHUB_SHA" \
           --file "perf.txt"

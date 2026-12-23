@@ -1,4 +1,4 @@
-use iai_callgrind::{library_benchmark, library_benchmark_group, main};
+use gungraun::{library_benchmark, library_benchmark_group, main};
 use mpeg2ts_reader::demultiplex;
 use mpeg2ts_reader::demux_context;
 use mpeg2ts_reader::packet_filter_switch;

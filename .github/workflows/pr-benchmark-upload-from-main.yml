@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-22.04
     env:
       BENCHER_PROJECT: mpeg2ts-reader
-      BENCHER_ADAPTER: rust_iai_callgrind
+      BENCHER_ADAPTER: rust_gungraun
       BENCHMARK_RESULTS: benchmark_results.txt
       PR_EVENT: event.json
     steps:
