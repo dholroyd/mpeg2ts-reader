@@ -243,10 +243,10 @@ mod test {
     #[test]
     fn descriptors_dont_fit() {
         let data = make_test_data(|w| {
-            w.write(3, 0)?; // reserved
-            w.write(13, 123)?; // PCR_PID
-            w.write(4, 0)?; // reserved
-            w.write(12, 1) // program_info_length
+            w.write::<3, u32>(0)?; // reserved
+            w.write::<13, u32>(123)?; // PCR_PID
+            w.write::<4, u32>(0)?; // reserved
+            w.write::<12, u32>(1) // program_info_length
         });
         // program_info_length claimed there is 1 byte of descriptor data, but there is no more
         // data in the buffer
@@ -256,11 +256,11 @@ mod test {
     #[test]
     fn truncated_descriptor() {
         let data = make_test_data(|w| {
-            w.write(3, 0)?; // reserved
-            w.write(13, 4)?; // PCR_PID
-            w.write(4, 0)?; // reserved
-            w.write(12, 0x1)?; // program_info_length
-            w.write(8, 0x1) // descriptor_tag
+            w.write::<3, u32>(0)?; // reserved
+            w.write::<13, u32>(4)?; // PCR_PID
+            w.write::<4, u32>(0)?; // reserved
+            w.write::<12, u32>(0x1)?; // program_info_length
+            w.write::<8, u32>(0x1) // descriptor_tag
         });
         // a descriptor needs to be at least two bytes (descriptor_tag + descriptor_length) but
         // we only have one (descriptor_length missing)
